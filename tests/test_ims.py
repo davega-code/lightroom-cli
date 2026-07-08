@@ -74,3 +74,17 @@ def test_exchange_code_error_raises():
             )
     assert exc.value.status_code == 400
     assert "invalid_grant" in exc.value.body
+
+
+@respx.mock
+def test_exchange_code_missing_access_token_raises():
+    respx.post("https://ims-na1.adobelogin.com/ims/token/v3").mock(
+        return_value=httpx.Response(200, json={"token_type": "bearer"})
+    )
+    with httpx.Client() as client:
+        with pytest.raises(ims.TokenExchangeError) as exc:
+            ims.exchange_code(
+                client, "ims-na1.adobelogin.com", "cid",
+                "http://localhost:8080/callback", "code", "verifier",
+            )
+    assert exc.value.status_code == 200

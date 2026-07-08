@@ -65,6 +65,8 @@ def exchange_code(
     if not response.is_success:
         raise TokenExchangeError(response.status_code, response.text)
     payload = response.json()
+    if "access_token" not in payload:
+        raise TokenExchangeError(response.status_code, response.text)
     return TokenResult(
         access_token=payload["access_token"],
         token_type=payload.get("token_type", "bearer"),
