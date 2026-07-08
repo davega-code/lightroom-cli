@@ -1,0 +1,63 @@
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Mapping
+
+DEFAULT_REDIRECT_URI = "http://localhost:8080/callback"
+DEFAULT_IMS_HOST = "ims-na1.adobelogin.com"
+DEFAULT_SCOPE = "openid,AdobeID"
+ENV_CLIENT_ID = "LIGHTROOM_CLIENT_ID"
+
+
+@dataclass
+class AuthConfig:
+    client_id: str | None
+    redirect_uri: str
+    ims_host: str
+    scope: str
+    access_token: str | None
+    refresh_token: str | None
+    expires_at: float | None
+
+
+def _defaults() -> AuthConfig:
+    return AuthConfig(
+        client_id=None,
+        redirect_uri=DEFAULT_REDIRECT_URI,
+        ims_host=DEFAULT_IMS_HOST,
+        scope=DEFAULT_SCOPE,
+        access_token=None,
+        refresh_token=None,
+        expires_at=None,
+    )
+
+
+def default_config_path() -> Path:
+    return Path.home() / ".lightroom-cli" / "config.json"
+
+
+def load_config(path: Path | None = None) -> AuthConfig:
+    path = path or default_config_path()
+    if not path.exists():
+        return _defaults()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    base = asdict(_defaults())
+    base.update({k: v for k, v in data.items() if k in base})
+    return AuthConfig(**base)
+
+
+def save_config(cfg: AuthConfig, path: Path | None = None) -> None:
+    path = path or default_config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(asdict(cfg), indent=2), encoding="utf-8")
+    try:
+        os.chmod(path, 0o600)
+    except (OSError, NotImplementedError):
+        pass
+
+
+def resolve_client_id(flag: str | None, env: Mapping[str, str], cfg: AuthConfig) -> str | None:
+    return flag or env.get(ENV_CLIENT_ID) or cfg.client_id
