@@ -7,7 +7,7 @@ import httpx
 import typer
 
 import config
-from auth import flow, loopback
+from auth import flow, loopback, tls
 
 app = typer.Typer(help="Interact with your Adobe Lightroom library.", no_args_is_help=True)
 auth_app = typer.Typer(help="Authentication commands.", no_args_is_help=True)
@@ -36,6 +36,9 @@ def login(
             webbrowser.open(url)
 
     def server_factory(host: str, p: int, path: str) -> loopback.LoopbackServer:
+        if urlparse(cfg.redirect_uri).scheme == "https":
+            certfile, keyfile = tls.ensure_localhost_cert(config.default_config_path().parent)
+            return loopback.LoopbackServer(host, p, path, certfile=certfile, keyfile=keyfile)
         return loopback.LoopbackServer(host, p, path)
 
     try:

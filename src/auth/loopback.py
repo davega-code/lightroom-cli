@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import ssl
 import threading
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 _SUCCESS_PAGE = (
@@ -31,8 +33,14 @@ def parse_callback_query(query: str) -> CallbackResult:
 
 
 class LoopbackServer:
-    def __init__(self, host: str, port: int, callback_path: str) -> None:
-        self._host = host
+    def __init__(
+        self,
+        host: str,
+        port: int,
+        callback_path: str,
+        certfile: Path | None = None,
+        keyfile: Path | None = None,
+    ) -> None:
         self._callback_path = callback_path
         self._result: CallbackResult | None = None
         self._event = threading.Event()
@@ -56,6 +64,12 @@ class LoopbackServer:
                 pass
 
         self._httpd = HTTPServer((host, port), Handler)
+        if certfile is not None and keyfile is not None:
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            ctx.load_cert_chain(certfile=str(certfile), keyfile=str(keyfile))
+            self._httpd.socket = ctx.wrap_socket(
+                self._httpd.socket, server_side=True
+            )
 
     @property
     def port(self) -> int:

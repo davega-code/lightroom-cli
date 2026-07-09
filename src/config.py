@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Mapping
 
-DEFAULT_REDIRECT_URI = "http://localhost:8080/callback"
+DEFAULT_REDIRECT_URI = "https://localhost:8080/callback"
 DEFAULT_IMS_HOST = "ims-na1.adobelogin.com"
 DEFAULT_SCOPE = "openid,AdobeID"
 ENV_CLIENT_ID = "LIGHTROOM_CLIENT_ID"
