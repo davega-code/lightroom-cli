@@ -2,7 +2,7 @@ import base64
 import hashlib
 import re
 
-from lightroom_cli.auth import pkce
+from auth import pkce
 
 
 def test_verifier_charset_and_length():

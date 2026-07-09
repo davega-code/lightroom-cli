@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [project.scripts]
-lightroom-cli = "lightroom_cli.cli:app"
+lightroom-cli = "cli:app"
 
 [dependency-groups]
 dev = [
@@ -23,7 +23,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/lightroom_cli"]
+only-include = ["src"]
+sources = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

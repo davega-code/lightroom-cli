@@ -2,7 +2,7 @@ import threading
 import time
 from urllib.request import urlopen
 
-from lightroom_cli.auth import loopback
+from auth import loopback
 
 
 def test_parse_callback_query_success():

@@ -1,6 +1,6 @@
 from typer.testing import CliRunner
 
-from lightroom_cli.cli import app
+from cli import app
 
 runner = CliRunner()
 

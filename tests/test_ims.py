@@ -4,7 +4,7 @@ import httpx
 import pytest
 import respx
 
-from lightroom_cli.auth import ims
+from auth import ims
 
 
 def test_build_authorize_url_has_required_params():

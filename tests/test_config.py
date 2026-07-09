@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from lightroom_cli import config
+import config
 
 
 def test_load_missing_returns_defaults(tmp_path):
