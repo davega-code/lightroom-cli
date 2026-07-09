@@ -104,3 +104,22 @@ def test_run_login_state_mismatch_raises():
                 now=lambda: 0.0,
                 state_override="st",
             )
+
+
+@respx.mock
+def test_run_login_token_exchange_error_raises():
+    respx.post("https://ims-na1.adobelogin.com/ims/token/v3").mock(
+        return_value=httpx.Response(400, json={"error": "invalid_grant"})
+    )
+    result = loopback.CallbackResult(code="CODE", error=None, error_description=None, state="st")
+    with httpx.Client() as client:
+        with pytest.raises(flow.LoginError):
+            flow.run_login(
+                _cfg(),
+                client_id="cid",
+                open_browser=lambda url: None,
+                http_client=client,
+                server_factory=lambda h, p, path: FakeServer(result),
+                now=lambda: 0.0,
+                state_override="st",
+            )

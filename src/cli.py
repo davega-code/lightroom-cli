@@ -1,3 +1,4 @@
+import os
 import time
 import webbrowser
 from urllib.parse import urlparse
@@ -21,7 +22,7 @@ def login(
 ) -> None:
     """Run the Adobe IMS OAuth (PKCE) flow and save an access token."""
     cfg = config.load_config()
-    resolved_client_id = config.resolve_client_id(client_id, __import__("os").environ, cfg)
+    resolved_client_id = config.resolve_client_id(client_id, os.environ, cfg)
 
     if port is not None:
         parsed = urlparse(cfg.redirect_uri)
