@@ -123,3 +123,19 @@ def test_run_login_token_exchange_error_raises():
                 now=lambda: 0.0,
                 state_override="st",
             )
+
+
+def test_run_login_port_in_use_raises():
+    def boom(host, port, path):
+        raise OSError("address in use")
+    with httpx.Client() as client:
+        with pytest.raises(flow.LoginError):
+            flow.run_login(
+                _cfg(),
+                client_id="cid",
+                open_browser=lambda url: None,
+                http_client=client,
+                server_factory=boom,
+                now=lambda: 0.0,
+                state_override="st",
+            )

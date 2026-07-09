@@ -54,3 +54,10 @@ def test_resolve_client_id_precedence():
         access_token=None, refresh_token=None, expires_at=None,
     )
     assert config.resolve_client_id(None, {}, empty) is None
+
+
+def test_load_config_corrupt_json_raises(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text("{not json", encoding="utf-8")
+    with pytest.raises(ValueError):
+        config.load_config(path)

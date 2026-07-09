@@ -49,7 +49,15 @@ def run_login(
         state=state,
     )
 
-    with server_factory(host, port, callback_path) as server:
+    try:
+        server = server_factory(host, port, callback_path)
+    except OSError as exc:
+        raise LoginError(
+            f"Could not start the local callback server on {host}:{port} ({exc}). "
+            f"The port may be in use — free it or pass --port (it must match a "
+            f"redirect URI registered on your Adobe app)."
+        ) from exc
+    with server:
         open_browser(authorize_url)
         try:
             callback = server.wait_for_code(timeout)

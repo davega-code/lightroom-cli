@@ -43,7 +43,13 @@ def load_config(path: Path | None = None) -> AuthConfig:
     path = path or default_config_path()
     if not path.exists():
         return _defaults()
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"Config file at {path} is not valid JSON: {exc}. "
+            f"Fix or delete it and try again."
+        ) from exc
     base = asdict(_defaults())
     base.update({k: v for k, v in data.items() if k in base})
     return AuthConfig(**base)
