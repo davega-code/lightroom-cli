@@ -8,7 +8,9 @@ from typing import Mapping
 
 DEFAULT_REDIRECT_URI = "https://localhost:8080/callback"
 DEFAULT_IMS_HOST = "ims-na1.adobelogin.com"
-DEFAULT_SCOPE = "openid,AdobeID"
+# Lightroom Services require the two lr_partner_* scopes in addition to the
+# standard openid/AdobeID scopes; without them the API returns 403.
+DEFAULT_SCOPE = "openid,AdobeID,lr_partner_apis,lr_partner_rendition_apis"
 ENV_CLIENT_ID = "LIGHTROOM_CLIENT_ID"
 
 
