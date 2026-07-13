@@ -15,6 +15,12 @@ def test_load_missing_returns_defaults(tmp_path):
     assert cfg.scope == config.DEFAULT_SCOPE
 
 
+def test_default_scope_includes_lightroom_partner_scopes():
+    # Lightroom Services return 403 without these scopes.
+    assert "lr_partner_apis" in config.DEFAULT_SCOPE
+    assert "lr_partner_rendition_apis" in config.DEFAULT_SCOPE
+
+
 def test_save_then_load_roundtrip(tmp_path):
     path = tmp_path / "config.json"
     cfg = config.AuthConfig(
